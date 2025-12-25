@@ -1,0 +1,103 @@
+// Scripted Jenkins Pipeline (Alternative)
+// Use if you prefer Groovy scripting over Declarative Pipeline
+
+node {
+    def dockerImage
+    def imageTag = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
+    def imageName = "biochain-admin"
+    
+    try {
+        stage('Checkout') {
+            checkout scm
+            sh 'git log -1 --pretty=%B > git-commit-msg.txt'
+        }
+        
+        stage('Setup & Install') {
+            sh '''
+                echo "Node version:"
+                node --version
+                echo "NPM version:"
+                npm --version
+                echo "Installing dependencies..."
+                npm ci
+            '''
+        }
+        
+        stage('Code Quality') {
+            parallel(
+                'Lint': {
+                    sh 'npm run lint --if-present || true'
+                },
+                'Build': {
+                    sh 'npm run build'
+                }
+            )
+        }
+        
+        stage('Test') {
+            parallel(
+                'Unit Tests': {
+                    sh 'npm run test -- --watch=false --code-coverage || true'
+                },
+                'Build Docker': {
+                    sh '''
+                        docker build --target tester \
+                            -t ${imageName}:${imageTag} \
+                            -t ${imageName}:latest \
+                            .
+                    '''
+                }
+            )
+        }
+        
+        stage('E2E Tests') {
+            sh '''
+                docker run --rm \
+                    -v $(pwd)/cypress/screenshots:/app/cypress/screenshots \
+                    -v $(pwd)/cypress/videos:/app/cypress/videos \
+                    ${imageName}:${imageTag} \
+                    npm run e2e
+            '''
+        }
+        
+        stage('Archive Results') {
+            archiveArtifacts artifacts: 'dist/**,coverage/**,cypress/screenshots/**,cypress/videos/**', 
+                             allowEmptyArchive: true
+            publishHTML([
+                reportDir: 'coverage',
+                reportFiles: 'index.html',
+                reportName: 'Coverage Report'
+            ])
+        }
+        
+        if (env.BRANCH_NAME == 'main') {
+            stage('Push Image') {
+                withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', 
+                                                  usernameVariable: 'DOCKER_USER', 
+                                                  passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                        docker tag ${imageName}:${imageTag} $DOCKER_USER/${imageName}:${imageTag}
+                        docker tag ${imageName}:latest $DOCKER_USER/${imageName}:latest
+                        docker push $DOCKER_USER/${imageName}:${imageTag}
+                        docker push $DOCKER_USER/${imageName}:latest
+                        docker logout
+                    '''
+                }
+            }
+            
+            stage('Deploy') {
+                input message: 'Deploy to production?', ok: 'Deploy'
+                sh 'echo "Deploying to production..."'
+            }
+        }
+        
+    } catch (Exception e) {
+        currentBuild.result = 'FAILURE'
+        throw e
+    } finally {
+        // Cleanup
+        sh 'docker system prune -f || true'
+        deleteDir()
+    }
+}

@@ -1,0 +1,58 @@
+version: '3.9'
+
+services:
+  # Development service - runs dev server
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tester
+    container_name: biochain-admin-dev
+    ports:
+      - "4200:4200"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm start
+    networks:
+      - biochain
+
+  # E2E Testing service - runs Cypress tests
+  e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tester
+    container_name: biochain-admin-e2e
+    depends_on:
+      dev:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=test
+      - CYPRESS_baseUrl=http://dev:4200
+    volumes:
+      - ./cypress/screenshots:/app/cypress/screenshots
+      - ./cypress/videos:/app/cypress/videos
+    networks:
+      - biochain
+    command: npm run e2e
+
+  # Production service - serves built app
+  prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: biochain-admin-prod
+    ports:
+      - "4200:4200"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - biochain
+
+networks:
+  biochain:
+    driver: bridge

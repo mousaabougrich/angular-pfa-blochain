@@ -1,0 +1,88 @@
+{
+  "admin": {
+    "email": "admin@biochain.com",
+    "password": "password123",
+    "name": "Admin User",
+    "role": "admin"
+  },
+  "testUser": {
+    "email": "test@biochain.com",
+    "password": "test123",
+    "name": "Test User",
+    "role": "user"
+  },
+  "users": [
+    {
+      "id": "1",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "status": "active",
+      "wallet": "0x1234567890abcdef",
+      "balance": "1000.00"
+    },
+    {
+      "id": "2",
+      "name": "Jane Smith",
+      "email": "jane@example.com",
+      "status": "active",
+      "wallet": "0xabcdef1234567890",
+      "balance": "2500.50"
+    },
+    {
+      "id": "3",
+      "name": "Bob Johnson",
+      "email": "bob@example.com",
+      "status": "inactive",
+      "wallet": "0x9876543210fedcba",
+      "balance": "500.25"
+    }
+  ],
+  "blocks": [
+    {
+      "height": 100,
+      "hash": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+      "timestamp": "2024-01-01T00:00:00Z",
+      "transactions": 10,
+      "miner": "0xminer123",
+      "reward": "50.00"
+    },
+    {
+      "height": 101,
+      "hash": "0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+      "timestamp": "2024-01-01T00:05:00Z",
+      "transactions": 15,
+      "miner": "0xminer456",
+      "reward": "50.00"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx1",
+      "hash": "0xtx123",
+      "from": "0x1234567890abcdef",
+      "to": "0xabcdef1234567890",
+      "amount": "100.00",
+      "fee": "0.01",
+      "status": "confirmed",
+      "timestamp": "2024-01-01T00:00:30Z"
+    }
+  ],
+  "stakingPools": [
+    {
+      "id": "pool1",
+      "name": "BioChain Validator Pool",
+      "apy": "12.5",
+      "totalStaked": "1000000",
+      "minStake": "100",
+      "lockPeriod": "30 days"
+    },
+    {
+      "id": "pool2",
+      "name": "High Yield Pool",
+      "apy": "25.0",
+      "totalStaked": "500000",
+      "minStake": "1000",
+      "lockPeriod": "90 days"
+    }
+  ]
+}

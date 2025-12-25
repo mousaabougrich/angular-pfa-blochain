@@ -1,0 +1,404 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <svg width="32" height="32" viewBox="0 0 50 50" fill="none">
+        <rect width="50" height="50" rx="10" fill="#10b981"/>
+        <path d="M15 25L22 32L35 18" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>BioChain</span>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="/dashboard" class="nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span>{{ languageService.translations().common.dashboard }}</span>
+      </a>
+
+      <a href="/blockchain" class="nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span>{{ languageService.translations().common.blockchain }}</span>
+      </a>
+
+      <a href="/users" class="nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>{{ languageService.translations().common.users }}</span>
+      </a>
+
+      <a href="/staking" class="nav-item active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+        <span>{{ languageService.translations().common.staking }}</span>
+      </a>
+
+      <a href="/settings" class="nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/>
+        </svg>
+        <span>{{ languageService.translations().common.settings }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button (click)="logout()" class="logout-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>{{ languageService.translations().common.logout }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1>{{ languageService.translations().staking.title }}</h1>
+        <p>{{ languageService.translations().staking.subtitle }}</p>
+      </div>
+      <div class="header-actions">
+        <button (click)="openCreateModal()" class="create-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          {{ languageService.translations().staking.createStake }}
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid" data-cy="staking-section">
+      <div class="stat-card" data-cy="staking-stat-total-staked">
+        <div class="stat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"/>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">{{ languageService.translations().staking.totalStaked }}</span>
+          <span class="stat-value">{{ formatCurrency(totalStaked()) }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card" data-cy="staking-stat-total-rewards">
+        <div class="stat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+            <polyline points="17 6 23 6 23 12"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">{{ languageService.translations().staking.totalRewards }}</span>
+          <span class="stat-value">{{ formatCurrency(totalRewards()) }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card" data-cy="staking-stat-active-stakes">
+        <div class="stat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">{{ languageService.translations().staking.activeStakes }}</span>
+          <span class="stat-value">{{ formatNumber(activeStakesCount()) }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card" data-cy="staking-stat-average-apy">
+        <div class="stat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"/>
+            <polyline points="17 5 12 1 7 5"/>
+            <polyline points="7 19 12 23 17 19"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">{{ languageService.translations().staking.averageAPY }}</span>
+          <span class="stat-value">{{ averageAPY() }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons" data-cy="staking-actions">
+      <button (click)="unlockExpiredStakes()" class="action-btn primary" data-cy="staking-unlock-expired">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+        </svg>
+        {{ languageService.translations().staking.unlockExpired }}
+      </button>
+      <button (click)="distributeRewards()" class="action-btn secondary" data-cy="staking-distribute-rewards">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+        </svg>
+        {{ languageService.translations().staking.distributeRewards }}
+      </button>
+    </div>
+
+    <!-- Active Stakes Table -->
+    <div class="stakes-section" data-cy="staking-active-stakes-section">
+      <h2>{{ languageService.translations().staking.activeStakes }}</h2>
+      
+      @if (isLoading()) {
+        <div class="loading">
+          <span class="spinner"></span>
+          {{ languageService.translations().common.loading }}
+        </div>
+      } @else {
+        <div class="stakes-table" data-cy="staking-active-stakes-table">
+          <div class="table-header" data-cy="staking-active-stakes-header">
+            <div class="col">{{ languageService.translations().staking.wallet }}</div>
+            <div class="col">{{ languageService.translations().staking.stakedAmount }}</div>
+            <div class="col">{{ languageService.translations().staking.rewards }}</div>
+            <div class="col">{{ languageService.translations().staking.lockPeriod }}</div>
+            <div class="col">{{ languageService.translations().staking.status }}</div>
+            <div class="col">{{ languageService.translations().staking.actions }}</div>
+          </div>
+          
+          @if (activeStakes().length === 0) {
+            <div class="no-stakes">{{ languageService.translations().common.loading }}</div>
+          } @else {
+            @for (stake of activeStakes(); track stake.id) {
+              <div class="table-row" data-cy="staking-active-stakes-row">
+                <div class="col address" data-cy="staking-row-wallet">{{ formatAddress(stake.walletAddress) }}</div>
+                <div class="col" data-cy="staking-row-staked-amount">{{ formatCurrency(stake.stakedAmount) }}</div>
+                <div class="col reward" data-cy="staking-row-rewards">{{ formatCurrency(stake.rewardAmount) }}</div>
+                <div class="col">{{ formatDate(stake.lockedUntil) }}</div>
+                <div class="col">
+                  <span [class]="isExpired(stake.lockedUntil) ? 'status-badge expired' : 'status-badge locked'">
+                    {{ isExpired(stake.lockedUntil) ? languageService.translations().staking.expired : languageService.translations().staking.locked }}
+                  </span>
+                </div>
+                <div class="col actions" data-cy="staking-row-actions">
+                  <button (click)="calculateRewards(stake.id)" class="icon-btn" title="Calculate Rewards">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                    </svg>
+                  </button>
+                  @if (isExpired(stake.lockedUntil)) {
+                    <button (click)="withdrawStake(stake.id)" class="icon-btn withdraw" title="Withdraw">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <polyline points="19 12 12 19 5 12"/>
+                      </svg>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Top Stakers -->
+    <div class="top-stakers-section" data-cy="staking-top-stakers-section">
+      <h2>{{ languageService.translations().staking.topStakers }}</h2>
+      <div class="top-stakers-grid" data-cy="staking-top-stakers-grid">
+        @for (staker of topStakers(); track staker.walletAddress) {
+          <div class="staker-card" data-cy="staking-top-staker-card">
+            <div class="staker-rank" data-cy="staking-top-staker-rank">#{{ $index + 1 }}</div>
+            <div class="staker-address" data-cy="staking-top-staker-address">{{ formatAddress(staker.walletAddress) }}</div>
+            <div class="staker-amount" data-cy="staking-top-staker-amount">{{ formatCurrency(staker.totalStaked) }}</div>
+            <div class="staker-count" data-cy="staking-top-staker-count">{{ staker.stakeCount }} stake(s)</div>
+          </div>
+        }
+      </div>
+    </div>
+  </main>
+
+  <!-- Create Stake Modal -->
+  @if (showCreateModal()) {
+    <div class="modal-overlay" (click)="closeCreateModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h2>{{ languageService.translations().staking.createNewStake }}</h2>
+            <p>{{ languageService.translations().staking.subtitle }}</p>
+          </div>
+          <button (click)="closeCreateModal()" class="close-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <form (ngSubmit)="createStake()" class="stake-form">
+            <div class="form-group">
+              <label for="userId">{{ languageService.translations().staking.selectUser }}</label>
+              <select 
+                id="userId" 
+                [value]="createForm.userId()"
+                (change)="onUserChange($event)"
+                [class.error]="formErrors()['userId']"
+                required
+              >
+                @if (users().length === 0) {
+                  <option value="">{{ languageService.translations().common.loading }}</option>
+                } @else {
+                  @for (user of users(); track user.id) {
+                    <option [value]="user.id">{{ user.fullName }} (@{{ user.username }})</option>
+                  }
+                }
+              </select>
+              @if (formErrors()['userId']) {
+                <span class="error-message">{{ formErrors()['userId'] }}</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="walletAddress">
+                {{ languageService.translations().staking.selectWallet }}
+                @if (getSelectedWalletBalance() > 0) {
+                  <span class="balance-info">({{ languageService.translations().staking.available }}: {{ formatCurrency(getSelectedWalletBalance()) }})</span>
+                }
+              </label>
+              <select 
+                id="walletAddress" 
+                [value]="createForm.walletAddress()"
+                (change)="onWalletChange($event)"
+                [class.error]="formErrors()['walletAddress']"
+                [disabled]="isLoadingWallets()"
+                required
+              >
+                @if (isLoadingWallets()) {
+                  <option value="">{{ languageService.translations().common.loading }}</option>
+                } @else if (userWallets().length === 0) {
+                  <option value="">{{ languageService.translations().common.error }}</option>
+                } @else {
+                  @for (wallet of userWallets(); track wallet.id) {
+                    <option [value]="wallet.address">
+                      {{ wallet.walletName }} - Balance: {{ formatCurrency(wallet.balance) }}
+                    </option>
+                  }
+                }
+              </select>
+              @if (formErrors()['walletAddress']) {
+                <span class="error-message">{{ formErrors()['walletAddress'] }}</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="amount">
+                {{ languageService.translations().staking.stakeAmount }}
+                @if (getSelectedWalletBalance() > 0) {
+                  <span class="balance-info">({{ languageService.translations().staking.max }}: {{ formatCurrency(getSelectedWalletBalance()) }})</span>
+                }
+              </label>
+              <div class="input-wrapper">
+                <span class="currency-symbol">$</span>
+                <input 
+                  type="number" 
+                  id="amount"
+                  [value]="createForm.amount()"
+                  (input)="onAmountChange($event)"
+                  placeholder="0.00"
+                  min="10"
+                  step="0.01"
+                  [max]="getSelectedWalletBalance()"
+                  [class.error]="formErrors()['amount']"
+                  required
+                />
+              </div>
+              @if (formErrors()['amount']) {
+                <span class="error-message">{{ formErrors()['amount'] }}</span>
+              } @else if (createForm.amount() > 0 && getSelectedWalletBalance() > 0) {
+                <span class="helper-text">
+                  @if (createForm.amount() <= getSelectedWalletBalance()) {
+                    {{ languageService.translations().staking.remainingBalance }}: {{ formatCurrency(getSelectedWalletBalance() - createForm.amount()) }}
+                  }
+                </span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="lockedUntil">{{ languageService.translations().staking.lockPeriodUntil }}</label>
+              <input 
+                type="datetime-local" 
+                id="lockedUntil"
+                [value]="createForm.lockedUntil()"
+                (input)="onDateChange($event)"
+                [min]="getMinDateTime()"
+                [class.error]="formErrors()['lockedUntil']"
+                required
+              />
+              @if (formErrors()['lockedUntil']) {
+                <span class="error-message">{{ formErrors()['lockedUntil'] }}</span>
+              } @else if (createForm.lockedUntil()) {
+                @let days = calculateLockDays();
+                <span class="helper-text">
+                  {{ languageService.translations().staking.lockPeriod }}: {{ days }} day{{ days !== 1 ? 's' : '' }}
+                  @if (days >= 365) {
+                    (Long-term staking bonus applies)
+                  }
+                </span>
+              }
+            </div>
+
+            @if (createForm.amount() > 0 && createForm.lockedUntil()) {
+              <div class="stake-preview">
+                <h4>{{ languageService.translations().staking.stakePreview }}</h4>
+                <div class="preview-row">
+                  <span>{{ languageService.translations().staking.stakedAmount }}:</span>
+                  <strong>{{ formatCurrency(createForm.amount()) }}</strong>
+                </div>
+                @let apy = calculateEstimatedAPY();
+                @let estimatedReward = calculateEstimatedReward();
+                <div class="preview-row">
+                  <span>{{ languageService.translations().staking.estimatedAPY }}:</span>
+                  <strong>{{ (apy * 100).toFixed(2) }}%</strong>
+                </div>
+                <div class="preview-row">
+                  <span>{{ languageService.translations().staking.estimatedReward }}:</span>
+                  <strong class="reward-amount">{{ formatCurrency(estimatedReward) }}</strong>
+                </div>
+              </div>
+            }
+
+            <div class="form-actions">
+              <button type="button" (click)="closeCreateModal()" class="btn-secondary" [disabled]="isCreatingStake()">
+                {{ languageService.translations().common.cancel }}
+              </button>
+              <button type="submit" class="btn-primary" [disabled]="isCreatingStake() || getFormErrorsCount() > 0">
+                @if (isCreatingStake()) {
+                  <span class="spinner-small"></span>
+                  {{ languageService.translations().common.loading }}
+                } @else {
+                  {{ languageService.translations().staking.createStake }}
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>
