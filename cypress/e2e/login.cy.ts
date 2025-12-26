@@ -3,6 +3,17 @@ describe('Login Page', () => {
     cy.visit('http://localhost:4200/login');
   });
 
+  const mockAuthResponse = (overrides: Partial<any> = {}) => ({
+    token: 'test-token',
+    type: 'Bearer',
+    id: 1,
+    username: 'testuser',
+    email: 'testuser@biochain.com',
+    fullName: 'Test User',
+    roles: ['user'],
+    ...overrides
+  });
+
   it('should display login form', () => {
     cy.get('[data-cy="login-username-input"]').should('exist');
     cy.get('[data-cy="login-password-input"]').should('exist');
@@ -20,9 +31,17 @@ describe('Login Page', () => {
   });
 
   it('should show error for invalid credentials', () => {
+    // Stub API to deterministically return invalid-credentials error
+    cy.intercept('POST', '**/api/auth/login', {
+      statusCode: 401,
+      body: { message: 'Invalid username or password' }
+    }).as('loginInvalid');
+
     cy.get('[data-cy="login-username-input"]').type('invaliduser123');
     cy.get('[data-cy="login-password-input"]').type('wrongpassword');
     cy.get('[data-cy="login-submit-btn"]').click();
+
+    cy.wait('@loginInvalid');
     
     // Should remain on login page or show error
     cy.url().should('include', '/login');
@@ -82,6 +101,16 @@ describe('Login Page', () => {
   });
 
   it('should register new user with random credentials', () => {
+    // Stub API to avoid backend dependency
+    cy.intercept('POST', '**/api/auth/register', (req) => {
+      const username = req.body?.username ?? `user_${Date.now()}`;
+      const email = req.body?.email ?? `test_${Date.now()}@biochain.com`;
+      req.reply({
+        statusCode: 200,
+        body: mockAuthResponse({ username, email })
+      });
+    }).as('registerOk');
+
     // Generate unique credentials
     const testUser = {
       username: `user_${Date.now()}`,
@@ -114,10 +143,12 @@ describe('Login Page', () => {
 
     // Submit registration
     cy.get('[data-cy="register-submit-btn"]').click();
-    cy.wait(1500);
 
-    // ADD: Verify success message after registration
-    cy.get('[data-cy="success-message"]', { timeout: 3000 })
+    cy.wait('@registerOk');
+
+    // Registration redirects to dashboard and shows flash success message there
+    cy.url().should('include', '/dashboard');
+    cy.get('[data-cy="success-message"]', { timeout: 5000 })
       .should('be.visible')
       .and('contain.text', 'Registration successful');
 
@@ -125,6 +156,15 @@ describe('Login Page', () => {
   });
 
   it('should login with registered credentials', () => {
+    // Stub login API to avoid backend dependency
+    cy.intercept('POST', '**/api/auth/login', (req) => {
+      const username = req.body?.username ?? 'testuser';
+      req.reply({
+        statusCode: 200,
+        body: mockAuthResponse({ username })
+      });
+    }).as('loginOk');
+
     // Get credentials from localStorage
     cy.window().then((win) => {
       const testUserStr = win.localStorage.getItem('testUser');
@@ -145,7 +185,8 @@ describe('Login Page', () => {
 
         // Submit login
         cy.get('[data-cy="login-submit-btn"]').click();
-        cy.wait(1500);
+
+        cy.wait('@loginOk');
 
         // ADD: Verify success message or redirect
         cy.url().should('not.include', '/login');
@@ -196,6 +237,24 @@ describe('Login Page', () => {
   });
 
   it('should complete full authentication flow: Register → Login → Logout', () => {
+    // Stub register + login APIs for deterministic flow
+    cy.intercept('POST', '**/api/auth/register', (req) => {
+      const username = req.body?.username ?? `flowuser_${Date.now()}`;
+      const email = req.body?.email ?? `flow_${Date.now()}@biochain.com`;
+      req.reply({
+        statusCode: 200,
+        body: mockAuthResponse({ username, email })
+      });
+    }).as('flowRegisterOk');
+
+    cy.intercept('POST', '**/api/auth/login', (req) => {
+      const username = req.body?.username ?? 'flowuser';
+      req.reply({
+        statusCode: 200,
+        body: mockAuthResponse({ username })
+      });
+    }).as('flowLoginOk');
+
     // Step 1: Register with unique credentials
     const flowUser = {
       username: `flowuser_${Date.now()}`,
@@ -216,10 +275,12 @@ describe('Login Page', () => {
     cy.get('[data-cy="register-password-input"]').type(flowUser.password);
     cy.get('[data-cy="register-confirmPassword-input"]').type(flowUser.password);
     cy.get('[data-cy="register-submit-btn"]').click();
-    cy.wait(1500);
+
+    cy.wait('@flowRegisterOk');
     
-    // ADD: Verify registration success
-    cy.get('[data-cy="success-message"]', { timeout: 3000 })
+    // Registration redirects to dashboard and shows flash success message there
+    cy.url().should('include', '/dashboard');
+    cy.get('[data-cy="success-message"]', { timeout: 5000 })
       .should('be.visible')
       .and('contain.text', 'Registration successful');
     
@@ -232,7 +293,8 @@ describe('Login Page', () => {
     cy.get('[data-cy="login-username-input"]').type(flowUser.username);
     cy.get('[data-cy="login-password-input"]').type(flowUser.password);
     cy.get('[data-cy="login-submit-btn"]').click();
-    cy.wait(1500);
+
+    cy.wait('@flowLoginOk');
 
     // ADD: Verify login success
     cy.get('[data-cy="success-message"]', { timeout: 3000 })
