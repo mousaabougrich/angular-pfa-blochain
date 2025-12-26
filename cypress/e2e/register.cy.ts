@@ -20,6 +20,10 @@ describe('Register Page', () => {
   it('should show validation errors for empty required fields', () => {
     cy.get('[data-cy="register-submit-btn"]').click();
     cy.url().should('include', '/register');
+
+    cy.get('[data-cy="error-message"]')
+      .should('be.visible')
+      .and('contain.text', 'Please fill in all required fields');
   });
 
   it('should show error if passwords do not match', () => {
@@ -31,6 +35,10 @@ describe('Register Page', () => {
     
     // Should remain on register page or show error message
     cy.url().should('include', '/register');
+
+    cy.get('[data-cy="error-message"]')
+      .should('be.visible')
+      .and('contain.text', 'Passwords do not match');
   });
 
   it('should show error if password is too short', () => {
@@ -41,6 +49,36 @@ describe('Register Page', () => {
     cy.get('[data-cy="register-submit-btn"]').click();
     
     cy.url().should('include', '/register');
+
+    cy.get('[data-cy="error-message"]')
+      .should('be.visible')
+      .and('contain.text', 'Password must be at least 6 characters long');
+  });
+
+  it('should show error for invalid email', () => {
+    cy.get('[data-cy="register-username-input"]').type('testuser');
+    cy.get('[data-cy="register-email-input"]').type('invalid-email');
+    cy.get('[data-cy="register-password-input"]').type('password123');
+    cy.get('[data-cy="register-confirmPassword-input"]').type('password123');
+    cy.get('[data-cy="register-submit-btn"]').click();
+
+    cy.url().should('include', '/register');
+    cy.get('[data-cy="error-message"]')
+      .should('be.visible')
+      .and('contain.text', 'Please enter a valid email address');
+  });
+
+  it('should show error for username too short', () => {
+    cy.get('[data-cy="register-username-input"]').type('ab');
+    cy.get('[data-cy="register-email-input"]').type('test@biochain.com');
+    cy.get('[data-cy="register-password-input"]').type('password123');
+    cy.get('[data-cy="register-confirmPassword-input"]').type('password123');
+    cy.get('[data-cy="register-submit-btn"]').click();
+
+    cy.url().should('include', '/register');
+    cy.get('[data-cy="error-message"]')
+      .should('be.visible')
+      .and('contain.text', 'Username must be at least 3 characters long');
   });
 
   it('should navigate to login page', () => {
@@ -94,6 +132,19 @@ describe('Register Page', () => {
   });
 
   it('should register with all fields and redirect to dashboard', () => {
+    cy.intercept('POST', '**/api/auth/register', {
+      statusCode: 200,
+      body: {
+        token: 'test-token',
+        type: 'Bearer',
+        id: 1,
+        username: 'mockuser',
+        email: 'mock@biochain.com',
+        fullName: 'Mock User',
+        roles: ['user']
+      }
+    }).as('registerOk');
+
     const uniqueUsername = `newuser_${Date.now()}`;
     const uniqueEmail = `user_${Date.now()}@biochain.com`;
     const password = 'TestPassword123!';
@@ -114,16 +165,11 @@ describe('Register Page', () => {
     
     // Submit the form
     cy.get('[data-cy="register-submit-btn"]').click();
-    cy.wait(2000);
-    
-    // Check if redirected to dashboard (if backend implements redirect)
-    // Otherwise, will remain on register page (which is current behavior)
-    cy.url().then((url) => {
-      if (url.includes('/dashboard')) {
-        cy.log('✓ Successfully registered and redirected to dashboard');
-      } else if (url.includes('/register')) {
-        cy.log('ℹ Registration submitted (backend redirect not implemented yet)');
-      }
-    });
+
+    cy.wait('@registerOk');
+    cy.url().should('include', '/dashboard');
+    cy.get('[data-cy="success-message"]')
+      .should('be.visible')
+      .and('contain.text', 'Registration successful');
   });
 });

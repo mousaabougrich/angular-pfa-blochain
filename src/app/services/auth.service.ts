@@ -32,6 +32,19 @@ export interface AuthResponse {
 export class AuthService {
   private http = inject(HttpClient);
   private apiUrl = environment.apiUrl;
+  private readonly flashSuccessKey = 'flashSuccessMessage';
+
+  setFlashSuccessMessage(message: string): void {
+    localStorage.setItem(this.flashSuccessKey, message);
+  }
+
+  consumeFlashSuccessMessage(): string {
+    const message = localStorage.getItem(this.flashSuccessKey) ?? '';
+    if (message) {
+      localStorage.removeItem(this.flashSuccessKey);
+    }
+    return message;
+  }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, credentials)

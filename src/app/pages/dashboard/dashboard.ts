@@ -18,6 +18,8 @@ export class Dashboard implements OnInit {
   private apiUrl = 'http://localhost:8088/api';
   private authService = inject(AuthService);
   languageService = inject(LanguageService);
+
+  successMessage = signal('');
   
   // Stats
   totalUsers = signal(0);
@@ -42,6 +44,11 @@ export class Dashboard implements OnInit {
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login']);
       return;
+    }
+
+    const flash = this.authService.consumeFlashSuccessMessage();
+    if (flash) {
+      this.successMessage.set(flash);
     }
 
     // Load dashboard data
@@ -154,6 +161,7 @@ export class Dashboard implements OnInit {
 
   logout() {
     this.authService.logout();
+    this.authService.setFlashSuccessMessage('Logged out successfully');
     this.router.navigate(['/login']);
   }
 

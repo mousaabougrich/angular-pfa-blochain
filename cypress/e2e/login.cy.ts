@@ -1,4 +1,4 @@
- describe('Login Page', () => {
+describe('Login Page', () => {
   beforeEach(() => {
     cy.visit('http://localhost:4200/login');
   });
@@ -12,6 +12,11 @@
   it('should show validation errors for empty fields', () => {
     cy.get('[data-cy="login-submit-btn"]').click();
     cy.url().should('include', '/login');
+    
+    // ADD: Verify error message is displayed
+    cy.get('[data-cy="error-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Please fill in all fields');
   });
 
   it('should show error for invalid credentials', () => {
@@ -21,6 +26,37 @@
     
     // Should remain on login page or show error
     cy.url().should('include', '/login');
+    
+    // ADD: Verify specific error message for invalid credentials
+    cy.get('[data-cy="error-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Invalid username or password');
+  });
+
+  // NEW TEST: Login with empty username only
+  it('should show error for empty username field', () => {
+    cy.get('[data-cy="login-password-input"]').type('password123');
+    cy.get('[data-cy="login-submit-btn"]').click();
+    
+    cy.url().should('include', '/login');
+    
+    // ADD: Verify error message
+    cy.get('[data-cy="error-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Username is required');
+  });
+
+  // NEW TEST: Login with empty password only
+  it('should show error for empty password field', () => {
+    cy.get('[data-cy="login-username-input"]').type('testuser');
+    cy.get('[data-cy="login-submit-btn"]').click();
+    
+    cy.url().should('include', '/login');
+    
+    // ADD: Verify error message
+    cy.get('[data-cy="error-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Password is required');
   });
 
   it('should navigate to register page', () => {
@@ -80,6 +116,11 @@
     cy.get('[data-cy="register-submit-btn"]').click();
     cy.wait(1500);
 
+    // ADD: Verify success message after registration
+    cy.get('[data-cy="success-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Registration successful');
+
     cy.log('✓ User registered successfully');
   });
 
@@ -105,6 +146,12 @@
         // Submit login
         cy.get('[data-cy="login-submit-btn"]').click();
         cy.wait(1500);
+
+        // ADD: Verify success message or redirect
+        cy.url().should('not.include', '/login');
+        cy.get('[data-cy="success-message"]', { timeout: 3000 })
+          .should('be.visible')
+          .and('contain.text', 'Login successful');
 
         // Store auth token for logout test
         cy.window().then((w) => {
@@ -139,6 +186,12 @@
 
     // Should redirect to login page
     cy.url().should('include', '/login');
+    
+    // ADD: Verify logout success message
+    cy.get('[data-cy="success-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Logged out successfully');
+    
     cy.log('✓ Logout successful - redirected to login');
   });
 
@@ -164,6 +217,12 @@
     cy.get('[data-cy="register-confirmPassword-input"]').type(flowUser.password);
     cy.get('[data-cy="register-submit-btn"]').click();
     cy.wait(1500);
+    
+    // ADD: Verify registration success
+    cy.get('[data-cy="success-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Registration successful');
+    
     cy.log('✓ Step 1 - Registration complete');
 
     // Step 2: Login with same credentials
@@ -174,6 +233,11 @@
     cy.get('[data-cy="login-password-input"]').type(flowUser.password);
     cy.get('[data-cy="login-submit-btn"]').click();
     cy.wait(1500);
+
+    // ADD: Verify login success
+    cy.get('[data-cy="success-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Login successful');
 
     // Set auth state for dashboard access
     cy.window().then((win) => {
@@ -193,6 +257,12 @@
 
     // Verify logged out
     cy.url().should('include', '/login');
+    
+    // ADD: Verify logout success
+    cy.get('[data-cy="success-message"]', { timeout: 3000 })
+      .should('be.visible')
+      .and('contain.text', 'Logged out successfully');
+    
     cy.log('✓ Step 3 - Logout complete');
 
     cy.log('✅ Full authentication flow completed successfully');

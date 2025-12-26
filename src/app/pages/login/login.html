@@ -82,8 +82,14 @@
         </div>
       </div>
 
+      @if (successMessage()) {
+        <div class="success-message" data-cy="success-message">
+          {{ successMessage() }}
+        </div>
+      }
+
       @if (errorMessage()) {
-        <div class="error-message">
+        <div class="error-message" data-cy="error-message">
           {{ errorMessage() }}
         </div>
       }

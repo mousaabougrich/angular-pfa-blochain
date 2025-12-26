@@ -40,39 +40,60 @@ export class Register {
   onRegister() {
     this.errorMessage.set('');
 
+    const username = this.username().trim();
+    const email = this.email().trim();
+    const password = this.password().trim();
+    const confirmPassword = this.confirmPassword().trim();
+    const phoneNumber = this.phoneNumber().trim();
+
     // Validation
-    if (!this.username().trim() || !this.email().trim() || !this.password().trim()) {
+    if (!username || !email || !password) {
       this.errorMessage.set('Please fill in all required fields');
       return;
     }
 
-    if (this.password() !== this.confirmPassword()) {
+    if (username.length < 3) {
+      this.errorMessage.set('Username must be at least 3 characters long');
+      return;
+    }
+
+    if (password !== confirmPassword) {
       this.errorMessage.set('Passwords do not match');
       return;
     }
 
-    if (this.password().length < 6) {
+    if (password.length < 6) {
       this.errorMessage.set('Password must be at least 6 characters long');
       return;
     }
 
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(this.email().trim())) {
+    if (!emailRegex.test(email)) {
       this.errorMessage.set('Please enter a valid email address');
       return;
+    }
+
+    // Phone validation (optional). If provided, require E.164-like format: +[country][number]
+    if (phoneNumber) {
+      const phoneRegex = /^\+[1-9]\d{7,14}$/;
+      if (!phoneRegex.test(phoneNumber)) {
+        this.errorMessage.set('Invalid phone number format');
+        return;
+      }
     }
 
     this.isLoading.set(true);
 
     this.authService.register({
-      username: this.username().trim(),
-      email: this.email().trim(),
+      username,
+      email,
       password: this.password(),
       fullName: this.fullName().trim() || undefined,
-      phoneNumber: this.phoneNumber().trim() || undefined
+      phoneNumber: phoneNumber || undefined
     }).subscribe({
       next: () => {
+        this.authService.setFlashSuccessMessage('Registration successful');
         // Redirect to dashboard on successful registration
         this.router.navigate(['/dashboard']);
       },

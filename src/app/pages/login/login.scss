@@ -369,6 +369,25 @@ body, html {
       font-size: 16px;
     }
   }
+
+  .success-message {
+    background: var(--primary-light);
+    color: var(--primary-color);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--primary-color);
+    animation: fadeIn 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+      content: '✓';
+      font-size: 16px;
+    }
+  }
   
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
